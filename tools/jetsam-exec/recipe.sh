@@ -1,0 +1,9 @@
+PKG=jetsam-exec
+VERSION=1.0
+DESCRIPTION="Launch a program with a raised jetsam limit"
+HOMEPAGE=https://github.com/davghz/ios-rootless-tools
+UPSTREAM=$HOMEPAGE
+LICENSE="MIT"
+LICENSE_FILES=(LICENSE)
+SOURCES=()
+ENTITLEMENTS=entitlements.plist
