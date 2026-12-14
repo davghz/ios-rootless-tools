@@ -74,7 +74,8 @@ iPhoneOS and produces a binary that cannot run on the Mac.
 
 ## Rust tools
 
-fd and ripgrep build with `CARGO` for `aarch64-apple-ios`. Their arm64e slice
+fd and ripgrep build with the pinned toolchains' `cargo` for
+`aarch64-apple-ios`. Their arm64e slice
 uses the pinned `nightly-2026-12-13` plus `rust-src` and
 `-Z build-std=std,panic_abort`, because `arm64e-apple-ios` is a tier-3 target;
 without that toolchain the recipes stop with instructions to build arm64 only. Both invoke cargo through the
