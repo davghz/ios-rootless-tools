@@ -14,7 +14,7 @@ for arg in $CONFIGURE_ARGS; do
     # archives already, so drop it.
     [ "$arg" = --enable-static ] || args="$args $arg"
 done
-./configure $args --build=x86_64-apple-darwin \
+./configure $args --build=x86_64-apple-darwin --sysconfdir=/var/jb/etc \
     --disable-hwloc --disable-sensors --disable-systemd --disable-delayacct
 # The iOS port stubs these out; do not drag in the frameworks.
 perl -pi -e 's/ -framework IOKit -framework CoreFoundation//g' Makefile

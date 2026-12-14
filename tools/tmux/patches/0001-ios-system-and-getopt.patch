@@ -8,11 +8,18 @@
  extern int	BSDopterr;
  extern int	BSDoptind;
  extern int	BSDoptopt;
-@@ -471,4 +472,39 @@
+@@ -471,4 +472,40 @@
  #define optreset           BSDoptreset
  #define optarg             BSDoptarg
  
 +#if defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
++/* Rootless jailbreaks have no /bin/sh or /usr/bin/vi: use the bootstrap
++ * paths for the shell fallback and the default editor. */
++#undef _PATH_BSHELL
++#define _PATH_BSHELL "/var/jb/bin/sh"
++#undef _PATH_VI
++#define _PATH_VI "/var/jb/usr/bin/vi"
++
 +/* The iOS SDK marks system(3) as unavailable. lock-command only needs the
 + * shell behaviour, so provide it with fork/exec of the rootless shell. */
 +#include <errno.h>
@@ -31,8 +38,7 @@
 +	if (pid == -1)
 +		return -1;
 +	if (pid == 0) {
-+		execl("/var/jb/usr/bin/sh", "sh", "-c", cmd, (char *)NULL);
-+		execl("/bin/sh", "sh", "-c", cmd, (char *)NULL);
++		execl(_PATH_BSHELL, "sh", "-c", cmd, (char *)NULL);
 +		_exit(127);
 +	}
 +	while (waitpid(pid, &status, 0) == -1) {
@@ -41,11 +47,6 @@
 +	}
 +	return status;
 +}
-+
-+/* Rootless jailbreaks have no /bin/sh: spawn the bootstrap shell instead.
-+ * _PATH_BSHELL is the fallback for default-shell, popups and pipe-pane. */
-+#undef _PATH_BSHELL
-+#define _PATH_BSHELL "/var/jb/bin/sh"
 +#endif
  #endif /* COMPAT_H */
 --- a/client.c	2024-10-02 01:41:47

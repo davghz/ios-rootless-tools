@@ -6,7 +6,8 @@
 #
 # Compiling magic.mgc needs a native file(1) of the same version, so build one
 # from a pristine copy of the source before configuring the iOS build.
-host=$ROOT/build/file-host
+ver=$(sed -n 's/^VERSION=//p' "$RECIPE/recipe.sh")
+host=$ROOT/build/file-host-$ver
 if [ ! -x "$host/src/file" ]; then
     rm -rf "$host"
     mkdir -p "$host"

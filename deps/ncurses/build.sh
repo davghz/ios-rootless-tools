@@ -3,8 +3,7 @@
 # ncurses assumes every Darwin has <sys/ttydev.h>; the iOS SDK does not ship it,
 # so restore the generic termios B* constants for the iOS SDK (the same change
 # Procursus makes).  The terminfo search path points at the rootless database
-# owned by the Procursus ncurses-term package; libtinfo keeps a few entries as
-# a fallback so the binaries still start if that package is missing.
+# owned by the Procursus ncurses-term package, which tmux/htop depend on.
 perl -pi -e 's/defined\(__APPLE__\)\)/defined(__APPLE__) \&\& !defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__))/' \
     ncurses/tinfo/lib_baudrate.c
 

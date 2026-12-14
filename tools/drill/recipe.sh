@@ -10,7 +10,6 @@ SOURCES=(
 )
 ARCHS="arm64 arm64e"
 BUILD_DEPS=(openssl)
-DEPENDS="ca-certificates"
 CONFLICTS="ldnsutils, drill"
 REPLACES="ldnsutils, drill"
 PROVIDES="drill (= $VERSION)"

@@ -26,3 +26,7 @@ make install_sw DESTDIR="$stage"
 mkdir -p "$PREFIX/lib" "$PREFIX/include" "$PREFIX/bin"
 cp -R "$stage/var/jb/usr/lib/." "$PREFIX/lib/"
 cp -R "$stage/var/jb/usr/include/." "$PREFIX/include/"
+# The .pc files carry --prefix=/var/jb/usr (device paths); they are wrong for
+# this build prefix, and drill finds OpenSSL through --with-ssl, not pkg-config.
+rm -f "$PREFIX/lib/pkgconfig/libcrypto.pc" "$PREFIX/lib/pkgconfig/libssl.pc" \
+    "$PREFIX/lib/pkgconfig/openssl.pc"

@@ -61,15 +61,16 @@ its recipe uses the 1.99.1 toolchain instead of the shared 1.95.0 pin.
   database from `/var/jb/usr/share/terminfo` (the Procursus `ncurses-term`
   package, a dependency). tmux uses `/var/jb/bin/sh` for panes,
   `default-shell` and pipe-pane; the global configuration is
-  `/var/jb/etc/tmux.conf`. htop's disk-I/O and battery meters are unavailable
-  on iOS (the SDK has no IOKit storage/power headers).
+  `/var/jb/etc/tmux.conf` and `/var/jb/etc/htoprc`. htop's disk-I/O and
+  battery meters are unavailable on iOS (the SDK has no IOKit storage/power
+  headers).
 - `file` uses its own database at `/var/jb/usr/share/file/magic.mgc`, so it
   can be installed alongside Procursus `libmagic1` without a file conflict.
-- drill links OpenSSL statically and uses `/var/jb/etc/ssl` as the OpenSSL
-  directory; it depends on `ca-certificates`. Its DNSSEC trust anchor is
-  `/var/jb/etc/unbound/root.key` (pass `-k` to use another file).
-- fd and ripgrep have no dependencies; `fd` replaces `fd-find` and `rg`
-  replaces `ripgrep` if those package names appear later.
+- drill links OpenSSL statically for DNSSEC and uses `/var/jb/etc/ssl` as the
+  OpenSSL directory. Its trust anchor is `/var/jb/etc/unbound/root.key`
+  (pass `-k` to use another file); it has no package dependencies.
+- fd and ripgrep have no dependencies. `fd` replaces Procursus's `fd` (8.6.0)
+  and `fd-find` elsewhere; `rg` replaces Procursus's `ripgrep` (12.1.1).
 
 ## jetsam-exec
 

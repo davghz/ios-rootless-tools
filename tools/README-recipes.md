@@ -23,7 +23,8 @@ Example for an upstream tool (replace the URL and digest).
 
 REVISION, ARCHS and SECTION default as shown. Relationship fields, BUILD_DEPS
 and ENTITLEMENTS are optional. ENTITLEMENTS is relative to the recipe.
-Use ARCHS=arm64 for stable Rust. Sources are extracted with one enclosing
+Use ARCHS=arm64 for stable Rust; the arm64e slice needs the pinned
+nightly (see below). Sources are extracted with one enclosing
 directory removed into SRC, subsequent archives into SRC/source2 etc.
 With SOURCES=() the recipe directory is copied to SRC. LICENSE_FILES are
 relative to SRC. patches/*.patch apply in lexical order with -p1.
@@ -74,9 +75,9 @@ iPhoneOS and produces a binary that cannot run on the Mac.
 ## Rust tools
 
 fd and ripgrep build with `CARGO` for `aarch64-apple-ios`. Their arm64e slice
-uses `nightly` plus `rust-src` and `-Z build-std=std,panic_abort`, because
-`arm64e-apple-ios` is a tier-3 target; without that toolchain the recipes stop
-with instructions to build arm64 only. Both invoke cargo through the
+uses the pinned `nightly-2026-12-13` plus `rust-src` and
+`-Z build-std=std,panic_abort`, because `arm64e-apple-ios` is a tier-3 target;
+without that toolchain the recipes stop with instructions to build arm64 only. Both invoke cargo through the
 toolchain's own `bin` directory so a Homebrew `rustc` in `PATH` is not picked
 up, and both set `--remap-path-prefix` for `$HOME` because panic locations in
 crates would otherwise embed the registry path and fail the host-path audit.

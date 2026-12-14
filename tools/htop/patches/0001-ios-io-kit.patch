@@ -45,20 +45,21 @@
  }
  
  /* Caution: Given that interfaces are dynamic, and it is not possible to get statistics on interfaces that no longer exist,
-@@ -536,8 +545,12 @@
+@@ -536,8 +545,13 @@
  }
  
  void Platform_getBattery(double* percent, ACPresence* isOnAC) {
 +#ifdef HT_IOS
++   (void)percent;
++   (void)isOnAC;
++   return;
++#else
     *percent = NAN;
     *isOnAC = AC_ERROR;
-+#else
-+   *percent = NAN;
-+   *isOnAC = AC_ERROR;
  
     CFArrayRef list = NULL;
  
-@@ -587,6 +600,7 @@
+@@ -587,6 +601,7 @@
  
     if (power_sources)
        CFRelease(power_sources);
