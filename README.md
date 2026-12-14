@@ -15,7 +15,12 @@ versions — built fresh for iOS 15+ (arm64 + arm64e) and packaged as rootless `
 | `jq` | 1.8.2 | JSON queries with bundled Oniguruma |
 | `netcat` | LibreSSL 4.4.1 | OpenBSD nc with static TLS and a netcat alias |
 | `lsof` | 4.99.7 | Darwin dialect without RPC portmapper lookup |
-| `tmux`, `htop`, `file`, `fd`, `ripgrep`, `drill` | planned | missing or years out of date in Procursus |
+| `tmux` | 3.5a | Terminal multiplexer; static libevent and ncurses |
+| `htop` | 3.4.1 | Process viewer; static ncurses, IOKit meters stubbed |
+| `file` | 5.46 | Type guesser; static libmagic and a private magic database |
+| `fd` | 10.5.2 | Fast `find` alternative written in Rust |
+| `ripgrep` | 16.0.0 | Recursive search written in Rust |
+| `drill` | 1.9.2 | `dig`/`nslookup` replacement from ldns, static OpenSSL |
 
 ## Build on macOS
 
@@ -32,6 +37,13 @@ needs validation, including process visibility with lsof and KERN_PROCARGS2.
 The iPhone X can only test arm64. The arm64e slice is untested on hardware.
 Use `make IOS_ARCHS=arm64 all` for thin binaries.
 
+The four C tools are built for both slices from static dependencies in `deps/`
+(ncurses, libevent, OpenSSL; see the recipe guide). The Rust tools build their
+arm64e slice with a nightly toolchain and `rust-src` (`-Z build-std`, since
+arm64e-apple-ios is a tier-3 target); without those they fail with a hint to
+use `make IOS_ARCHS=arm64 fd ripgrep`. ripgrep 16 needs Rust 1.96 or newer, so
+its recipe uses the 1.99.1 toolchain instead of the shared 1.95.0 pin.
+
 ## Usage notes
 
 - pgrep and pkill support `-f -x -i -l -a -n -o -u -P -c`. Use
@@ -45,6 +57,19 @@ Use `make IOS_ARCHS=arm64 all` for thin binaries.
 - The upstream packages replace their namesakes in Procursus. OpenBSD nc
   has different options from GNU netcat. In particular, GNU `-e` command
   execution is unavailable. SQLite shell commands use /var/jb/bin/sh.
+- tmux and htop link ncurses statically but read the compiled terminal
+  database from `/var/jb/usr/share/terminfo` (the Procursus `ncurses-term`
+  package, a dependency). tmux uses `/var/jb/bin/sh` for panes,
+  `default-shell` and pipe-pane; the global configuration is
+  `/var/jb/etc/tmux.conf`. htop's disk-I/O and battery meters are unavailable
+  on iOS (the SDK has no IOKit storage/power headers).
+- `file` uses its own database at `/var/jb/usr/share/file/magic.mgc`, so it
+  can be installed alongside Procursus `libmagic1` without a file conflict.
+- drill links OpenSSL statically and uses `/var/jb/etc/ssl` as the OpenSSL
+  directory; it depends on `ca-certificates`. Its DNSSEC trust anchor is
+  `/var/jb/etc/unbound/root.key` (pass `-k` to use another file).
+- fd and ripgrep have no dependencies; `fd` replaces `fd-find` and `rg`
+  replaces `ripgrep` if those package names appear later.
 
 ## jetsam-exec
 

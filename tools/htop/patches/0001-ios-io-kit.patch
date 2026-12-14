@@ -1,0 +1,68 @@
+--- a/darwin/Platform.c	2025-04-10 19:02:33
++++ b/darwin/Platform.c	2026-12-14 02:06:24
+@@ -20,6 +20,7 @@
+ #include <sys/socket.h>
+ #include <mach/port.h>
+ 
++#ifndef HT_IOS
+ #include <CoreFoundation/CFBase.h>
+ #include <CoreFoundation/CFDictionary.h>
+ #include <CoreFoundation/CFNumber.h>
+@@ -31,6 +32,7 @@
+ #include <IOKit/ps/IOPowerSources.h>
+ #include <IOKit/ps/IOPSKeys.h>
+ #include <IOKit/storage/IOBlockStorageDriver.h>
++#endif
+ 
+ #include "ClockMeter.h"
+ #include "CPUMeter.h"
+@@ -150,7 +152,9 @@
+ 
+ static double Platform_nanosecondsPerSchedulerTick = -1;
+ 
++#ifndef HT_IOS
+ static mach_port_t iokit_port; // the mach port used to initiate communication with IOKit
++#endif
+ 
+ bool Platform_init(void) {
+ 
+@@ -389,6 +393,10 @@
+ }
+ 
+ bool Platform_getDiskIO(DiskIOData* data) {
++#ifdef HT_IOS
++   (void)data;
++   return false;
++#else
+ 
+    io_iterator_t drive_list;
+ 
+@@ -472,6 +480,7 @@
+       IOObjectRelease(drive_list);
+ 
+    return true;
++#endif
+ }
+ 
+ /* Caution: Given that interfaces are dynamic, and it is not possible to get statistics on interfaces that no longer exist,
+@@ -536,8 +545,12 @@
+ }
+ 
+ void Platform_getBattery(double* percent, ACPresence* isOnAC) {
++#ifdef HT_IOS
+    *percent = NAN;
+    *isOnAC = AC_ERROR;
++#else
++   *percent = NAN;
++   *isOnAC = AC_ERROR;
+ 
+    CFArrayRef list = NULL;
+ 
+@@ -587,6 +600,7 @@
+ 
+    if (power_sources)
+       CFRelease(power_sources);
++#endif
+ }
+ 
+ void Platform_gettime_monotonic(uint64_t* msec) {

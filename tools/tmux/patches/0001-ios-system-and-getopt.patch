@@ -1,0 +1,61 @@
+--- a/compat.h	2024-10-02 01:41:47
++++ b/compat.h	2026-12-14 02:06:24
+@@ -458,6 +458,7 @@
+ #endif
+ 
+ /* getopt.c */
++#include <unistd.h>
+ extern int	BSDopterr;
+ extern int	BSDoptind;
+ extern int	BSDoptopt;
+@@ -471,4 +472,39 @@
+ #define optreset           BSDoptreset
+ #define optarg             BSDoptarg
+ 
++#if defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
++/* The iOS SDK marks system(3) as unavailable. lock-command only needs the
++ * shell behaviour, so provide it with fork/exec of the rootless shell. */
++#include <errno.h>
++#include <sys/wait.h>
++#include <unistd.h>
++
++static inline int
++compat_system(const char *cmd)
++{
++	pid_t pid;
++	int status;
++
++	if (cmd == NULL)
++		return 1;
++	pid = fork();
++	if (pid == -1)
++		return -1;
++	if (pid == 0) {
++		execl("/var/jb/usr/bin/sh", "sh", "-c", cmd, (char *)NULL);
++		execl("/bin/sh", "sh", "-c", cmd, (char *)NULL);
++		_exit(127);
++	}
++	while (waitpid(pid, &status, 0) == -1) {
++		if (errno != EINTR)
++			return -1;
++	}
++	return status;
++}
++
++/* Rootless jailbreaks have no /bin/sh: spawn the bootstrap shell instead.
++ * _PATH_BSHELL is the fallback for default-shell, popups and pipe-pane. */
++#undef _PATH_BSHELL
++#define _PATH_BSHELL "/var/jb/bin/sh"
++#endif
+ #endif /* COMPAT_H */
+--- a/client.c	2024-10-02 01:41:47
++++ b/client.c	2026-12-14 01:53:37
+@@ -802,7 +802,7 @@
+ 		if (datalen == 0 || data[datalen - 1] != '\0')
+ 			fatalx("bad MSG_LOCK string");
+ 
+-		system(data);
++		compat_system(data);
+ 		proc_send(client_peer, MSG_UNLOCK, -1, NULL, 0);
+ 		break;
+ 	}
