@@ -1,0 +1,2 @@
+# Unified diff context has a leading space, even on blank and tab-indented lines.
+tools/*/patches/*.patch text eol=lf whitespace=-blank-at-eol,-space-before-tab

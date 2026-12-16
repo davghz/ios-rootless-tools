@@ -1,5 +1,6 @@
 PKG=tmux
 VERSION=3.5a
+REVISION=2
 DESCRIPTION="Terminal multiplexer with static libevent and ncurses"
 HOMEPAGE=https://github.com/tmux/tmux
 UPSTREAM=https://github.com/tmux/tmux

@@ -1,0 +1,8 @@
+--- a/tmux.c
++++ b/tmux.c
+@@ -360,3 +360,4 @@
+ 	if (setlocale(LC_CTYPE, "en_US.UTF-8") == NULL &&
+-	    setlocale(LC_CTYPE, "C.UTF-8") == NULL) {
++	    setlocale(LC_CTYPE, "C.UTF-8") == NULL &&
++	    setlocale(LC_CTYPE, "UTF-8") == NULL) {
+ 		if (setlocale(LC_CTYPE, "") == NULL)

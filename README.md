@@ -1,9 +1,10 @@
 # ios-rootless-tools
 
-Command-line tools that rootless-jailbroken iOS (Dopamine / Procursus, `/var/jb`) is missing, or only ships in old
-versions — built fresh for iOS 15+ (arm64 + arm64e) and packaged as rootless `.deb`s (`iphoneos-arm64`).
+Build 16 command-line packages for rootless iOS 15 and later. Each
+`iphoneos-arm64` package targets the Dopamine / Procursus prefix `/var/jb`
+and includes arm64 and arm64e binaries by default.
 
-| Tool | Status | Why |
+| Tool | Version | Purpose |
 | --- | --- | --- |
 | `jetsam-exec` | 1.0 | Run a daemon with a raised jetsam limit |
 | `pgrep` | 1.0 | Match process names or arguments with extended regular expressions |
@@ -15,12 +16,15 @@ versions — built fresh for iOS 15+ (arm64 + arm64e) and packaged as rootless `
 | `jq` | 1.8.2 | JSON queries with bundled Oniguruma |
 | `netcat` | LibreSSL 4.4.1 | OpenBSD nc with static TLS and a netcat alias |
 | `lsof` | 4.99.7 | Darwin dialect without RPC portmapper lookup |
-| `tmux` | 3.5a | Terminal multiplexer; static libevent and ncurses |
-| `htop` | 3.4.1 | Process viewer; static ncurses, IOKit meters stubbed |
-| `file` | 5.46 | Type guesser; static libmagic and a private magic database |
+| `tmux` | 3.5a | Terminal multiplexer with static libevent and ncurses |
+| `htop` | 3.4.1 | Process viewer with static ncurses |
+| `file` | 5.46 | File type identification with a private magic database |
 | `fd` | 10.5.2 | Fast `find` alternative written in Rust |
 | `ripgrep` | 16.0.0 | Recursive search written in Rust |
 | `drill` | 1.9.2 | `dig`/`nslookup` replacement from ldns, static OpenSSL |
+
+For `awk` and `nawk`, see [One True Awk for iOS](https://github.com/davghz/awk-ios).
+That project maintains the `original-awk` package, its tests and its releases.
 
 ## Build on macOS
 
@@ -32,9 +36,6 @@ Find packages in `out/` and source caches and slice logs from configure in
 
 Each core binary targets iOS 15.0. The build checks architectures, deployment
 targets, dylib paths, signatures and a best-effort list of newer SDK imports.
-Run `bash tests/host.sh` for native Darwin smoke tests. Device behavior still
-needs validation, including process visibility with lsof and KERN_PROCARGS2.
-The iPhone X can only test arm64. The arm64e slice is untested on hardware.
 Use `make IOS_ARCHS=arm64 all` for thin binaries.
 
 The four C tools are built for both slices from static dependencies in `deps/`
@@ -43,6 +44,31 @@ arm64e slice with a nightly toolchain and `rust-src` (`-Z build-std`, since
 arm64e-apple-ios is a tier-3 target); without those they fail with a hint to
 use `make IOS_ARCHS=arm64 fd ripgrep`. ripgrep 16 needs Rust 1.96 or newer, so
 its recipe uses the 1.99.1 toolchain instead of the shared 1.95.0 pin.
+
+## Test the packages
+
+Run `bash tests/host.sh` on macOS for the native Darwin checks. To test all
+16 packages on a rootless device, put one build of each package in an empty
+`out/` directory beside `tests/`. Run the following in the device shell.
+It extracts the packages into a temporary directory and leaves the installed
+versions in place.
+
+```sh
+(
+    set -eu
+    stage=$(mktemp -d)
+    trap 'rm -rf "$stage"' EXIT
+    for deb in out/com.davghz.tools.*.deb; do
+        dpkg-deb -x "$deb" "$stage"
+    done
+    /var/jb/bin/sh tests/ios.sh "$stage/var/jb/usr"
+)
+```
+
+The smoke tests cover process selection, text and database operations,
+CLI startup, the netcat alias and the packaged magic database. They use
+local data and make no network requests. The arm64 suite passed on an
+iPhone X running iOS 15.6.1. The arm64e builds still need hardware testing.
 
 ## Usage notes
 
@@ -60,7 +86,9 @@ its recipe uses the 1.99.1 toolchain instead of the shared 1.95.0 pin.
 - tmux and htop link ncurses statically but read the compiled terminal
   database from `/var/jb/usr/share/terminfo` (the Procursus `ncurses-term`
   package, a dependency). tmux uses `/var/jb/bin/sh` for panes,
-  `default-shell` and pipe-pane; the global configuration is
+  `default-shell` and pipe-pane. Starting with package revision `3.5a-2`,
+  tmux also tries the iOS `UTF-8` locale when `en_US.UTF-8` and `C.UTF-8`
+  are unavailable. Global configuration lives in
   `/var/jb/etc/tmux.conf` and `/var/jb/etc/htoprc`. htop's disk-I/O and
   battery meters are unavailable on iOS (the SDK has no IOKit storage/power
   headers).
